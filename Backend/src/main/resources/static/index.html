@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Blueprints</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="/webjars/jquery/3.1.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="/webjars/bootstrap/3.3.7/css/bootstrap.min.css"/>
+</head>
+<body class="container mt-4">
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h2>Blueprints API</h2>
+        </div>
+        <div class="card-body">
+
+            <div class="form-inline mb-3">
+                <label for="authorInput" class="mr-2">Autor:</label>
+                <input type="text" id="authorInput" class="form-control mr-2" placeholder="Ingrese autor">
+                <button id="getBlueprintsBtn" class="btn btn-success">Get blueprints</button>
+            </div>
+
+            <hr>
+
+            <h4>Autor seleccionado: <span class="text-info" id="authorName"></span></h4>
+
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered table-hover" id="blueprintsTable">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Nombre del plano</th>
+                            <th>Puntos</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <h5 class="mt-3">Total de puntos: <span class="badge badge-info" id="totalPoints">0</span></h5>
+
+            <div class="mt-4">
+                <h5>Plano actual: <span class="text-primary" id="currentBlueprint"></span></h5>
+                <canvas id="blueprintCanvas" width="600" height="400" class="border mt-2"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/apimock.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#getBlueprintsBtn").click(function () {
+                const author = $("#authorInput").val();
+                if (!author) {
+                    alert("Ingrese un autor");
+                    return;
+                }
+                app.updateBlueprints(author);
+            });
+        });
+    </script>
+</body>
+</html>
