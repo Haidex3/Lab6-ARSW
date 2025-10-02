@@ -2,7 +2,7 @@
 ### Arquiecturas de Software
 
 ## Construción de un cliente 'grueso' con un API REST, HTML5, Javascript y CSS3. Parte I.
-
+## Emily Norena y Haider Rodriguez
 ### Trabajo individual o en parejas. A quienes tuvieron malos resultados en el parcial anterior se les recomienda hacerlo individualmente.
 
 ![](img/mock.png)
@@ -15,8 +15,8 @@
 ## Ajustes Backend
 
 1. Partimos de la base del proyecto anterior, donde ya teníamos implementado el API REST de planos.
-2. Nos dimos cuenta de que necesitábamos incluir dependencias de webjars para usar jQuery y Bootstrap de manera local.
-Resolvimos agregando en el `pom.xml` las siguientes dependencias: 
+2. Incluimos las dependencias de webjars para usar jQuery y Bootstrap de manera local.
+agregamos en el `pom.xml` las siguientes dependencias: 
 
     ```xml
     <dependency>
