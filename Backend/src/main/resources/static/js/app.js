@@ -1,74 +1,106 @@
 var app = (function () {
+    var selectedAuthor = null;
+    var api = apimock; 
+    var currentApiName = "apimock";
 
-    var datasource = apimock;
-    var author = "";
-    var blueprintsList = [];
+    function updateBlueprintsInfo(blueprints) {
+        console.log("Datos recibidos de la API:", blueprints);
 
-    var setAuthor = function (auth) {
-        author = auth;
-    };
+        if (!Array.isArray(blueprints) || blueprints.length === 0) {
+            console.log("No hay planos para este autor.");
+            $("#tabla-blueprints tbody").empty();
+            $("#total").text("0");
+            $("#autor-seleccionado").text("No blueprints found.");
+            return;
+        }
 
-    var updateBlueprints = function (auth) {
-        author = auth;
-        $("#authorName").text(author);
+        $("#tabla-blueprints tbody").empty();
 
-        datasource.getBlueprintsByAuthor(author, function (data) {
-            blueprintsList = data.map(function (bp) {
-                return { name: bp.name, points: bp.points.length };
-            });
-
-            var tbody = $("#blueprintsTable tbody");
-            tbody.empty();
-
-            blueprintsList.map(function (bp) {
-                tbody.append(
-                    "<tr>" +
-                        "<td>" + bp.name + "</td>" +
-                        "<td>" + bp.points + "</td>" +
-                        "<td><button class='btn btn-sm btn-info draw-btn' data-name='" + bp.name + "'>Open</button></td>" +
-                    "</tr>"
-                );
-            });
-
-            var total = blueprintsList.reduce(function (acc, bp) {
-                return acc + bp.points;
-            }, 0);
-
-            $("#totalPoints").text(total);
-
-            $(".draw-btn").click(function () {
-                var bpName = $(this).data("name");
-                drawBlueprint(author, bpName);
-            });
+        blueprints.forEach(bp => {
+            let row = `<tr>
+                <td>${bp.name}</td>
+                <td>${bp.points.length}</td>
+                <td><button class="btn btn-success btn-sm btn-draw" data-bpname="${bp.name}">Draw</button></td>
+            </tr>`;
+            $("#tabla-blueprints tbody").append(row);
         });
-    };
 
-    var drawBlueprint = function (auth, bpname) {
-        datasource.getBlueprintsByNameAndAuthor(auth, bpname, function (bp) {
-            var canvas = document.getElementById("blueprintCanvas");
-            var ctx = canvas.getContext("2d");
+        let totalPoints = blueprints.reduce((sum, bp) => sum + bp.points.length, 0);
+        $("#total").text(totalPoints);
+        $("#autor-seleccionado").text(`${selectedAuthor}´s blueprints:`);
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        $(".btn-draw").click(function () {
+            let bpname = $(this).data("bpname");
+            app.drawBlueprint(selectedAuthor, bpname);
+        });
+    }
 
-            if (bp && bp.points.length > 0) {
-                ctx.beginPath();
-                ctx.moveTo(bp.points[0].x, bp.points[0].y);
+    function drawBlueprint(author, bpname) {
+        console.log(`Dibujando blueprint: ${bpname} de ${author}`);
 
-                for (var i = 1; i < bp.points.length; i++) {
-                    ctx.lineTo(bp.points[i].x, bp.points[i].y);
-                }
-
-                ctx.stroke();
+        api.getBlueprintsByNameAndAuthor(author, bpname, function (blueprint) {
+            if (!blueprint || !blueprint.points) {
+                console.log("No se encontraron puntos en el blueprint.");
+                return;
             }
 
-            $("#currentBlueprint").text(bp ? bp.name : "");
+            $("#blueprint-title").text(`Current blueprint: ${bpname}`);
+
+            let canvas = document.getElementById("myCanvas");
+            let ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            let points = blueprint.points;
+            ctx.moveTo(points[0].x, points[0].y);
+
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.stroke();
         });
-    };
+    }
 
     return {
-        setAuthor: setAuthor,
-        updateBlueprints: updateBlueprints,
-        drawBlueprint: drawBlueprint
-    };
+        getBlueprintsByAuthor: function (authname) {
+            selectedAuthor = authname;
+            console.log(`Solicitando planos para el autor: ${authname} con ${currentApiName}`);
 
+            api.getBlueprintsByAuthor(authname, function (blueprints) {
+                if (!blueprints) {
+                    console.log("El API devolvió un valor nulo o indefinido.");
+                    updateBlueprintsInfo([]);
+                } else {
+                    updateBlueprintsInfo(blueprints);
+                }
+            });
+        },
+        drawBlueprint: drawBlueprint,
+        switchApi: function () {
+            if (api === apimock) {
+                api = apiclient;
+                currentApiName = "apiclient";
+            } else {
+                api = apimock;
+                currentApiName = "apimock";
+            }
+            $("#btn-switch-api").text("Using: " + currentApiName);
+            console.log("Ahora usando:", currentApiName);
+        }
+    };
 })();
+
+$(document).ready(function () {
+    $("#btn-get-blueprints").click(function () {
+        let autor = $("#input-autor").val().trim();
+        if (autor !== "") {
+            app.getBlueprintsByAuthor(autor);
+        } else {
+            console.log("Ingrese un autor válido.");
+        }
+    });
+
+    $("#btn-switch-api").click(function () {
+        app.switchApi();
+    });
+});

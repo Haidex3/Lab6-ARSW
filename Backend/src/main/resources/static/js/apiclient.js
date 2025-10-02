@@ -1,26 +1,25 @@
 var apiclient = (function () {
-
-    var getBlueprintsByAuthor = function (author, callback) {
-        $.get("/blueprints/" + author, function (data) {
-            callback(data);
-        }).fail(function () {
-            alert("No se pudieron obtener los planos del autor: " + author);
-            callback([]);
-        });
-    };
-
-    var getBlueprintsByNameAndAuthor = function (author, name, callback) {
-        $.get("/blueprints/" + author + "/" + name, function (data) {
-            callback(data);
-        }).fail(function () {
-            alert("No se pudo obtener el plano " + name + " del autor: " + author);
-            callback(null);
-        });
-    };
+    var apiUrl = "http://localhost:8080/blueprints";
 
     return {
-        getBlueprintsByAuthor: getBlueprintsByAuthor,
-        getBlueprintsByNameAndAuthor: getBlueprintsByNameAndAuthor
-    };
+        getBlueprintsByAuthor: function (authname, callback) {
+            $.get(apiUrl + "/" + authname)
+                .done(function (data) {
+                    callback(data);
+                })
+                .fail(function (error) {
+                    console.error("Error obteniendo planos del autor:", error);
+                });
+        },
 
+        getBlueprintsByNameAndAuthor: function (authname, bpname, callback) {
+            $.get(apiUrl + "/" + authname + "/" + bpname)
+                .done(function (data) {
+                    callback(data);
+                })
+                .fail(function (error) {
+                    console.error("Error obteniendo el plano:", error);
+                });
+        }
+    };
 })();

@@ -1,19 +1,34 @@
-var apimock = (function () {
-    var mockdata = [];
+apimock=(function(){
 
-    mockdata["juan"] = [
-        {author: "juan", name: "plano1", points: [{x:10, y:10}, {x:20, y:20}, {x:30, y:30}]},
-        {author: "juan", name: "plano2", points: [{x:15, y:15}, {x:25, y:25}]}
-    ];
+	var mockdata=[];
 
-    mockdata["maria"] = [
-        {author: "maria", name: "planoA", points: [{x:5, y:5}, {x:50, y:50}, {x:70, y:80}]},
-        {author: "maria", name: "planoB", points: [{x:10, y:60}, {x:40, y:40}, {x:80, y:90}, {x:100, y:120}]}
-    ];
+	mockdata["juan"] = [
+            { author: "juan", points: [{ x: 150, y: 120 }, { x: 215, y: 115 }], name: "house" },
+            { author: "juan", points: [{ x: 340, y: 240 }, { x: 15, y: 215 }], name: "gear" },
+            { author: "juan", points: [{ x: 145, y: 145 }, { x: 111, y: 111 }], name: "fabric" },
+            { author: "juan", points: [{ x: 141, y: 141 }, { x: 69, y: 69 }], name: "building" }
+        ];
 
-    return {
-        getBlueprintsByAuthor: function (author, callback) {
-            callback(mockdata[author]);
-        }
-    };
+        mockdata["maria"] = [
+            { author: "maria", points: [{ x: 140, y: 140 }, { x: 115, y: 115 }], name: "house2" },
+            { author: "maria", points: [{ x: 140, y: 140 }, { x: 115, y: 115 }], name: "gear2" },
+            { author: "maria", points: [{ x: 160, y: 160 }, { x: 80, y: 80 }], name: "fabric2" },
+            { author: "maria", points: [{ x: 100, y: 100 }, { x: 185, y: 185 }], name: "building2" }
+        ];
+
+
+	return {
+		getBlueprintsByAuthor:function(authname,callback){
+			callback(
+				mockdata[authname]
+			);
+		},
+
+		getBlueprintsByNameAndAuthor:function(authname,bpname,callback){
+
+			callback(
+				mockdata[authname].find(function(e){return e.name===bpname})
+			);
+		}
+	}	
 })();
